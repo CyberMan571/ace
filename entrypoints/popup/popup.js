@@ -58,6 +58,14 @@ async function openTabAndClose(url) {
   closePopupIfNotEmbedded();
 }
 
+function getSourceTabOrigin(targetTab) {
+  try {
+    return /^https?:\/\//i.test(targetTab?.url || '') ? new URL(targetTab.url).origin : null;
+  } catch {
+    return null;
+  }
+}
+
 function applyTheme(theme) {
   if (theme && theme !== 'system') {
     document.documentElement.setAttribute('data-theme', theme);
@@ -911,6 +919,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             previewTitle: response.conversation?.title || tab.title || 'Untitled Chat',
             previewFilename: customFilename || null,
             previewFormat: format,
+            previewSourceTabId: Number.isInteger(tab?.id) ? tab.id : null,
+            previewSourceTabOrigin: getSourceTabOrigin(tab),
             autoPrint: format === 'pdf',
             autoDownloadPng: format === 'png',
             highQualityPng: pngQualityCheckbox ? pngQualityCheckbox.checked : true,
@@ -1070,6 +1080,8 @@ document.addEventListener('DOMContentLoaded', async () => {
           previewTitle: response.conversation?.title || tab.title || 'Untitled Chat',
           previewFilename: customFilename || null,
           previewFormat: format,
+          previewSourceTabId: Number.isInteger(tab?.id) ? tab.id : null,
+          previewSourceTabOrigin: getSourceTabOrigin(tab),
           autoPrint: false,
           autoDownloadPng: false,
           highQualityPng: pngQualityCheckbox ? pngQualityCheckbox.checked : true,
